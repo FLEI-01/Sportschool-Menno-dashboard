@@ -1,4 +1,4 @@
-name: CI/CD Pipeline - Grafieken & Security
+﻿name: CI/CD Pipeline - Grafieken & Security
 
 on:
   push:

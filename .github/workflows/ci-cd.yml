@@ -23,7 +23,7 @@ jobs:
       - name: Dependencies installeren
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt flake8 pytest bandit pip-audit
 
       - name: Code check uitvoeren (Flake8)
         run: flake8 .

@@ -1,4 +1,9 @@
-﻿flake8
+﻿flask
+pymongo
+python-dotenv
+matplotlib
+gunicorn
+flake8
 pytest
 bandit
 pip-audit

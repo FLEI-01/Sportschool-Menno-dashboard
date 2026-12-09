@@ -1,4 +1,4 @@
-﻿name: CI/CD Pipeline - Grafieken & Security
+name: CI/CD Pipeline - Grafieken & Security
 
 on:
   push:
@@ -53,5 +53,5 @@ jobs:
         if: env.AZURE_PROFILE != ''
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "menno-sportschool-dashboard"
+          app-name: "MennoSportschoolWebsite"
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}

@@ -2,22 +2,23 @@ name: CI/CD Pipeline - Grafieken & Security
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
   pull_request:
-    branches: [ main ]
+    branches: [ "main" ]
 
 jobs:
   quality-and-security:
+    name: Code Kwaliteit, Tests & Security
     runs-on: ubuntu-latest
 
     steps:
       - name: Code ophalen uit repository
         uses: actions/checkout@v4
 
-      - name: Python 3.11 instellen
+      - name: Python 3.13 instellen
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.13"
 
       - name: Dependencies installeren
         run: |
@@ -28,26 +29,29 @@ jobs:
         run: flake8 .
 
       - name: Unit tests en Doctests uitvoeren (Pytest)
-        run: pytest --doctest-modules
+        run: python -m pytest --doctest-modules
 
       - name: Security check op Python code (Bandit)
-        run: bandit -r . -x ./tests,./venv,./.venv
+        run: bandit -r . -x ./.venv,./tests
 
       - name: Security check op dependencies (pip-audit)
-        run: pip-audit -r requirements.txt
+        run: pip-audit
 
   deploy-to-azure:
+    name: Deploy naar Azure App Service
     needs: quality-and-security
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && secrets.AZURE_WEBAPP_PUBLISH_PROFILE != ''
+    if: github.ref == 'refs/heads/main'
 
     steps:
-      - name: Code ophalen
+      - name: Code ophalen uit repository
         uses: actions/checkout@v4
 
-      - name: Deploy naar Azure Web App
+      - name: Deployen naar Azure Web App (indien geconfigureerd)
+        env:
+          AZURE_PROFILE: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+        if: env.AZURE_PROFILE != ''
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "sportschool-klimaat-dashboard" # Vervang door jouw Azure Web App naam
+          app-name: "menno-sportschool-dashboard"
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
-          package: .

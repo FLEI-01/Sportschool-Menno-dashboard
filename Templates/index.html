@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menno Sportschool - Klimaat &amp; Sensor Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #222; }
+        header { background: #1d3557; color: white; padding: 1.5rem 2rem; }
+        header p { margin: 0.3rem 0 0; opacity: 0.85; }
+        main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+        .status-bar { display: flex; justify-content: space-between; align-items: center;
+                      background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
+        .badge { padding: 0.3rem 0.7rem; border-radius: 4px; font-weight: bold; font-size: 0.85rem; }
+        .badge-ok { background: #d4edda; color: #155724; }
+        .badge-warn { background: #fff3cd; color: #856404; }
+        .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .card img { width: 100%; height: auto; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #457b9d; color: white; }
+        button { background: #e63946; color: white; border: none; padding: 0.6rem 1.1rem;
+                 border-radius: 5px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #c1121f; }
+        @media (max-width: 768px) { .charts { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Menno Sportschool Live monitoring</h1>
+        <p>Publieke statuspagina — Simulatiemodus (Python testdata in MongoDB Atlas)</p>
+    </header>
+
+    <main>
+        <div class="status-bar">
+            <div>
+                <strong>Database status:</strong>
+                {% if db_connected %}
+                    <span class="badge badge-ok">Verbonden met MongoDB Atlas</span>
+                {% else %}
+                    <span class="badge badge-warn">Demo-modus (geen MONGO_URI ingesteld)</span>
+                {% endif %}
+                <span style="margin-left: 1rem; font-size: 0.9rem; color: #555;">
+                    Ververst automatisch elke 5 seconden
+                </span>
+            </div>
+            <form action="/simulate" method="post">
+                <button type="submit">+ Testmeting toevoegen</button>
+            </form>
+        </div>
+
+        <div class="charts">
+            <div class="card">
+                <img id="temp-chart" src="data:image/png;base64,{{ temp_chart }}" alt="Temperatuurgrafiek">
+            </div>
+            <div class="card">
+                <img id="hum-chart" src="data:image/png;base64,{{ hum_chart }}" alt="Luchtvochtigheidsgrafiek">
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Recente Meetgegevens (Gesimuleerde Testdata)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tijdstip (UTC)</th>
+                        <th>Locatie</th>
+                        <th>Temperatuur (°C)</th>
+                        <th>Luchtvochtigheid (%)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="measurements-body">
+                    {% for item in measurements %}
+                    <tr>
+                        <td>{{ item.tijdstip }}</td>
+                        <td>{{ item.locatie }}</td>
+                        <td>{{ item.temperatuur }} °C</td>
+                        <td>{{ item.luchtvochtigheid }} %</td>
+                        <td>{{ item.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        async function refreshDashboard() {
+            try {
+                const response = await fetch("/api/charts");
+                if (!response.ok) return;
+                const data = await response.json();
+
+                document.getElementById("temp-chart").src = "data:image/png;base64," + data.temp_chart;
+                document.getElementById("hum-chart").src = "data:image/png;base64," + data.hum_chart;
+
+                const tbody = document.getElementById("measurements-body");
+                tbody.innerHTML = data.measurements.map(item => `
+                    <tr>
+                        <td>${item.tijdstip}</td>
+                        <td>${item.locatie}</td>
+                        <td>${item.temperatuur} °C</td>
+                        <td>${item.luchtvochtigheid} %</td>
+                        <td>${item.status}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                console.error("Fout bij verversen:", err);
+            }
+        }
+
+        setInterval(refreshDashboard, 5000);
+    </script>
+</body>
+</html>

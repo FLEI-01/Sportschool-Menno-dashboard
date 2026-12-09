@@ -53,5 +53,5 @@ jobs:
         if: env.AZURE_PROFILE != ''
         uses: azure/webapps-deploy@v3
         with:
-          app-name: "JOUW-NIEUWE-WEBAPP-NAAM"
+          app-name: SportschoolMennoDashboard
           publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
